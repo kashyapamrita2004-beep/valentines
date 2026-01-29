@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Valentines Day</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .gradient-background {
+      background: rgb(255, 208, 229);
+      background: linear-gradient(180deg, rgba(255, 208, 229, 1) 0%, rgba(255, 232, 242, 1) 36%, rgba(255, 255, 255, 1) 100%);
+    }
+
+    .bounce2 {
+      animation: bounce2 2s ease infinite;
+    }
+
+    @keyframes bounce2 {
+      0%, 20%, 50%, 80%, 100% {
+        transform: translateY(0);
+      }
+      40% {
+        transform: translateY(-20px);
+      }
+      60% {
+        transform: translateY(-10px);
+      }
+    }
+  </style>
+</head>
+<body class="gradient-background">
+  <div class="flex items-center justify-center h-screen">
+    <div class="flex flex-col items-center p-4">
+      <img id="imageDisplay" src="./images/image1.jpeg" alt="Cute kitten with flowers" class="rounded-md h-[300px]" style="object-fit: cover;" />
+      <h2 id="valentineQuestion" class="text-4xl font-bold italic text-[#bd1e59] my-4">Will you be my Valentine Ishu?</h2>
+      <div class="flex gap-4 pt-[20px] items-center" id="responseButtons">
+        <button id="yesButton"
+          class="bounce2 inline-flex items-center justify-center whitespace-nowrap rounded-md text-[20px] font-medium disabled:pointer-events-none disabled:opacity-50 hover:bg-green-400 min-h-12 min-w-[75px] px-4 py-2 bg-green-500 text-white transition">
+          Yes
+        </button>
+        <button id="noButton"
+          class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-[20px] font-medium transition disabled:pointer-events-none disabled:opacity-50 hover:bg-red-700 h-12 min-w-[75px] w-auto px-4 py-2 bg-red-500 text-white">
+          No
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+  <script>
+    const yesButton = document.getElementById('yesButton');
+    const noButton = document.getElementById('noButton');
+    const imageDisplay = document.getElementById('imageDisplay');
+    const valentineQuestion = document.getElementById('valentineQuestion');
+    const responseButtons = document.getElementById('responseButtons');
+
+    let noClickCount = 0;
+    let buttonHeight = 48; // Starting height in pixels
+    let buttonWidth = 80;
+    let fontSize = 20; // Starting font size in pixels
+    let imagePaths = [];
+
+    const fallbackPaths = [
+      "./images/image1.jpeg",
+      "./images/image2.jpeg",
+      "./images/image3.jpeg",
+      "./images/image4.jpeg",
+      "./images/image5.jpeg",
+      "./images/image6.jpeg",
+      "./images/image7.jpeg"
+    ];
+
+    const noButtonTexts = ["No", "Are you sure?", "Ishu please", "Don't do this to me :(", "You're breaking my heart", "I'm gonna cry..."];
+
+    function tryImage(url) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(true);
+        img.onerror = () => resolve(false);
+        img.src = url;
+      });
+    }
+
+    // Auto-detect images named image1..imageN with common extensions using Image() loader.
+    async function loadImagePaths() {
+      const maxIndex = 50;
+      const exts = ['gif', 'png', 'jpg', 'jpeg', 'webp'];
+      for (let i = 1; i <= maxIndex; i++) {
+        for (const ext of exts) {
+          const p = `./images/image${i}.${ext}`;
+          if (await tryImage(p)) {
+            imagePaths.push(p);
+            break;
+          }
+        }
+      }
+      if (imagePaths.length === 0) {
+        // as a last resort try the fallback set
+        for (const p of fallbackPaths) {
+          if (await tryImage(p)) imagePaths.push(p);
+        }
+      }
+      // Set initial image (if any)
+      if (imagePaths.length > 0) imageDisplay.src = imagePaths[0];
+    }
+
+    // Kick off detection on load
+    loadImagePaths();
+
+    noButton.addEventListener('click', function () {
+      // Guard: ensure we have at least one image
+      if (imagePaths.length === 0) return;
+      // Limit how many times the button responds (keeps original behavior up to 5 clicks)
+      if (noClickCount < Math.min(5, imagePaths.length - 1)) {
+        noClickCount++;
+        imageDisplay.src = imagePaths[noClickCount] || imagePaths[imagePaths.length - 1];
+        buttonHeight += 35;
+        buttonWidth += 35;
+        fontSize += 25;
+        yesButton.style.height = `${buttonHeight}px`;
+        yesButton.style.width = `${buttonWidth}px`;
+        yesButton.style.fontSize = `${fontSize}px`;
+        if (noClickCount < noButtonTexts.length) {
+          noButton.textContent = noButtonTexts[noClickCount];
+        }
+      }
+    });
+
+    yesButton.addEventListener('click', () => {
+      imageDisplay.src = imagePaths[imagePaths.length - 1] || './images/image7.jpeg';
+      valentineQuestion.textContent = "Yayyy!! :3";
+      responseButtons.style.display = 'none';
+      try { confetti(); } catch (e) { /* confetti may not be available */ }
+    });
+  </script>  
+</body>
+</html>
